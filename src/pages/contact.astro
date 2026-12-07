@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Shape from '../components/Shape.astro';
+import { getPage, getSite } from '../lib/site';
+
+const page = await getPage('contact');
+const site = await getSite();
+const d = page.data;
+const social = site.social.filter((s) => s.href);
+---
+
+<BaseLayout title={d.title} description={d.description} ogImage={d.ogImage} cta={false}>
+  <PageHeader label={d.label} heading={d.heading} lead={d.lead} />
+
+  <section class="section section--ruled" aria-label="Contact form">
+    <div class="container contact">
+      <div class="contact__form">
+        {d.form && <ContactForm form={d.form} action="/contact/thanks/" />}
+        {
+          site.email && (
+            <p class="body-lg contact__email">
+              {d.formNote ?? 'Prefer email?'} <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          )
+        }
+      </div>
+      <aside class="contact__aside" aria-label="Other ways to reach me">
+        <div class="contact__art" aria-hidden="true">
+          <Shape shape="circle" colour="candy-apple" class="c-circle" />
+          <Shape shape="square" colour="licorice" class="c-square" />
+          <Shape shape="triangle" colour="apricot" class="c-triangle" />
+        </div>
+        <ul class="scene-list contact__scenes" aria-label="Scenes">
+          <li class="label scene scene--coffee">Coffee</li>
+          <li class="label scene scene--games">Games</li>
+          <li class="label scene scene--music">Music</li>
+        </ul>
+        {
+          site.locality && (
+            <p>
+              <span class="label muted contact__label">Based in</span>
+              {site.locality}, South Africa
+            </p>
+          )
+        }
+        {
+          social.length > 0 && (
+            <p>
+              <span class="label muted contact__label">Follow</span>
+              {social.map((s, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={s.href} rel="me noopener">
+                    {s.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .contact__email {
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top: var(--rule);
+  }
+
+  @media (min-width: 1024px) {
+    .contact {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .contact__form {
+      grid-column: 1 / span 7;
+    }
+
+    .contact__aside {
+      grid-column: 9 / span 4;
+    }
+  }
+
+  .contact__aside {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .contact__label {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  .contact__art {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 320px;
+    border: var(--rule);
+  }
+
+  .contact__art :global(.shape) {
+    position: absolute;
+  }
+
+  .contact__art :global(.c-circle) {
+    width: 40%;
+    left: 8%;
+    top: 8%;
+  }
+
+  .contact__art :global(.c-square) {
+    width: 30%;
+    right: 8%;
+    top: 14%;
+  }
+
+  .contact__art :global(.c-triangle) {
+    width: 44%;
+    left: 28%;
+    bottom: 8%;
+  }
+</style>

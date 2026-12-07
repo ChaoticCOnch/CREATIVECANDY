@@ -1,0 +1,107 @@
+---
+/**
+ * Hero mark: creative-candy_logo_submark_gradient, inlined so the aperture can animate.
+ *
+ * The brand SVGs all share `.cls-1` and the same gradient ids, so this copy uses its own
+ * prefixed ids (cc-hero-mark-*) and attribute fills instead of classes. Nothing here can
+ * clash with the <img> logos used elsewhere.
+ *
+ * The 8 aperture holes are drawn as white blades over the gradient disk, clipped to the
+ * aperture circle. Each blade starts rotated ~38° about its own rim pivot (iris closed) and
+ * swings back to 0°, which reproduces the original artwork exactly. With
+ * prefers-reduced-motion the mark simply shows the final, open state.
+ *
+ * The gradient variant sits on sugar (white blades). The white variant sits on a flat
+ * candy apple or licorice ground: its blades are filled with that ground colour.
+ */
+interface Props {
+  /** gradient: the gradient submark on sugar (white blades).
+      white: the white submark on a flat ground; blades take the ground colour. */
+  variant?: 'gradient' | 'white';
+  /** Flat ground colour behind a white mark */
+  ground?: string;
+  class?: string;
+}
+const { variant = 'gradient', ground = '#f0514c', class: className } = Astro.props;
+const markFill = variant === 'white' ? '#ffffff' : null;
+const bladeFill = variant === 'white' ? ground : '#ffffff';
+
+// [blade polygon, pivot x, pivot y, closed angle]; derived from the submark's aperture path.
+const blades: Array<[string, number, number, number]> = [
+  ['481.28,167.19 481.28,-162.81 249.18,-67.39', 383.91, 68.78, 38.28],
+  ['426.53,122.84 194.41,-111.73 96.53,122.84', 286.81, 122.84, 38.19],
+  ['355.45,130.59 25.45,130.59 123.15,364.97', 257.12, 229.8, 38.1],
+  ['310.98,186.44 78.68,420.83 310.98,516.44', 310.98, 325.06, 38.18],
+  ['318.72,256.5 318.72,586.5 551.66,490.25', 416.77, 354.89, 38.21],
+  ['373.88,300.89 606.82,534.63 703.88,300.89', 513.19, 300.89, 38.18],
+  ['444.7,293.15 774.7,293.15 679.47,61.24', 543.12, 195.93, 38.29],
+  ['489.03,238.49 723.77,6.55 489.03,-91.51', 489.03, 98.67, 38.18],
+];
+---
+
+<svg
+  class:list={['aperture-mark', className]}
+  viewBox="0 0 800 423.73"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id="cc-hero-mark-grad-outer" x1="128.88" y1="-59.26" x2="671.12" y2="482.99" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0514c"></stop>
+      <stop offset="1" stop-color="#ec7454"></stop>
+    </linearGradient>
+    <linearGradient id="cc-hero-mark-grad-inner" x1="284.23" y1="96.09" x2="515.77" y2="327.64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0514c"></stop>
+      <stop offset="1" stop-color="#ec7454"></stop>
+    </linearGradient>
+    <clipPath id="cc-hero-mark-clip">
+      <circle cx="400" cy="211.87" r="144"></circle>
+    </clipPath>
+  </defs>
+  <!-- Wrapper and outer ring -->
+  <path
+    fill={markFill ?? 'url(#cc-hero-mark-grad-outer)'}
+    d="M763.09,127.51V32.71l-157.05,130.01C583.82,69.53,499.9,0,400,0S216.18,69.53,193.95,162.72L36.91,32.71V127.51L0,114.34v195.06l36.91-13.17v94.8l157.04-130.01c22.23,93.19,106.14,162.72,206.05,162.72s183.82-69.53,206.05-162.72l157.05,130.01v-94.8l36.91,13.17V114.34l-36.91,13.17Zm-15.78-61.25v66.88l-137.56,49.1c-.09-.63-.15-1.27-.24-1.89l137.8-114.09Zm-694.62,0l137.8,114.08c-.09,.63-.15,1.27-.24,1.9L52.69,133.14V66.26ZM15.78,287V136.72l172.83,61.69c-.28,4.45-.47,8.93-.47,13.45s.19,9,.47,13.45L15.78,287Zm36.91,70.46v-66.88l137.56-49.1c.09,.63,.15,1.27,.24,1.9L52.69,357.47Zm347.31,50.48c-108.12,0-196.08-87.96-196.08-196.08S291.88,15.78,400,15.78s196.08,87.96,196.08,196.08-87.96,196.08-196.08,196.08Zm347.31-50.48l-137.8-114.09c.09-.63,.15-1.27,.24-1.89l137.56,49.1v66.88Zm36.91-70.46l-172.83-61.69c.28-4.45,.47-8.93,.47-13.45s-.19-9-.47-13.45l172.83-61.69v150.28Z"
+  ></path>
+  <!-- Aperture disk -->
+  <circle cx="400" cy="211.87" r="163.73" fill={markFill ?? 'url(#cc-hero-mark-grad-inner)'}></circle>
+  <!-- Aperture blades -->
+  <g clip-path="url(#cc-hero-mark-clip)" fill={bladeFill}>
+    {
+      blades.map(([points, px, py, closed]) => (
+        <polygon
+          class="aperture-mark__blade"
+          points={points}
+          style={`transform-origin: ${px}px ${py}px; --closed: ${closed}deg;`}
+        />
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .aperture-mark {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .aperture-mark__blade {
+    transform-box: view-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aperture-mark__blade {
+      animation: cc-aperture-open 700ms cubic-bezier(0.65, 0, 0.35, 1) 300ms both;
+    }
+  }
+
+  @keyframes cc-aperture-open {
+    from {
+      transform: rotate(var(--closed));
+    }
+    to {
+      transform: rotate(0deg);
+    }
+  }
+</style>

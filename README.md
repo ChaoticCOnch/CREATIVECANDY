@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35970013/README.md)
 # Creative Candy studio website
 
 Astro static site, deployed to Netlify. Only one dependency: `astro`.

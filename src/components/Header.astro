@@ -1,0 +1,213 @@
+---
+import { isCurrent } from '../lib/site';
+
+interface Props {
+  nav: Array<{ label: string; href: string }>;
+  siteName: string;
+}
+const { nav, siteName } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__logo" href="/">
+      <img
+        src="/logo/creative-candy_logo_horizontal_color.svg"
+        alt={`${siteName} home`}
+        width="228"
+        height="32"
+      />
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+      <span class="nav-toggle__label">menu</span>
+      <span class="nav-toggle__icon" aria-hidden="true"><span></span><span></span></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (toggle && nav) {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.nav-toggle__label')!.textContent = open ? 'close' : 'menu';
+      nav.classList.toggle('is-open', open);
+    };
+    toggle.hidden = false;
+    document.documentElement.classList.add('has-nav-toggle');
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    mq.addEventListener('change', () => setOpen(false));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    background: var(--cc-sugar);
+    border-bottom: var(--rule);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    min-height: 80px;
+    padding-block: var(--space-2);
+  }
+
+  .site-header__logo {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .site-header__logo img {
+    height: 28px;
+    width: auto;
+  }
+
+  .site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    list-style: none;
+    padding: 0;
+  }
+
+  .site-nav a {
+    position: relative;
+    display: inline-block;
+    padding-block: var(--space-1);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: lowercase;
+  }
+
+  /* Bauhaus marker under the current/hovered item */
+  .site-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 4px;
+    background: var(--cc-candy-apple);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms var(--ease);
+  }
+
+  .site-nav a:hover::after,
+  .site-nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  /* Toggle (only shown once JS has run, below 1024px) */
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 48px;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--cc-licorice);
+    border-radius: var(--radius-sm);
+    background: var(--cc-sugar);
+    color: var(--cc-licorice);
+    font: 700 var(--fs-body) / 1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .nav-toggle[hidden] {
+    display: none;
+  }
+
+  .nav-toggle__icon {
+    display: grid;
+    gap: 5px;
+    width: 18px;
+  }
+
+  .nav-toggle__icon span {
+    height: 2px;
+    background: currentColor;
+    transition: transform 200ms var(--ease);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle__icon span:first-child {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle__icon span:last-child {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+
+  @media (max-width: 1023.98px) {
+    :global(.has-nav-toggle) .site-nav {
+      display: none;
+      flex-basis: 100%;
+    }
+
+    :global(.has-nav-toggle) .site-nav.is-open {
+      display: block;
+      padding-block: var(--space-2) var(--space-3);
+    }
+
+    :global(.has-nav-toggle) .site-nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    :global(.has-nav-toggle) .site-nav li + li {
+      border-top: 1px solid var(--cc-grid-line-strong);
+    }
+
+    :global(.has-nav-toggle) .site-nav a {
+      display: block;
+      padding-block: var(--space-2);
+      font-size: var(--fs-h3);
+      line-height: 1.2;
+    }
+
+    :global(.has-nav-toggle) .site-nav a::after {
+      right: auto;
+      width: 48px;
+      bottom: 10px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-header__logo img {
+      height: 32px;
+    }
+
+    .nav-toggle {
+      display: none !important;
+    }
+  }
+</style>

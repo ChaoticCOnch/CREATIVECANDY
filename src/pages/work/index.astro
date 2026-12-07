@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { getPage, getWork } from '../../lib/site';
+import { categories } from '../../lib/categories';
+
+const page = await getPage('work');
+const d = page.data;
+const work = await getWork();
+const filters = d.filters ?? { label: 'Filter by scene', all: 'All', empty: 'Nothing here yet.' };
+---
+
+<BaseLayout title={d.title} description={d.description} ogImage={d.ogImage}>
+  <PageHeader label={d.label} heading={d.heading} lead={d.lead}>
+    <!-- Shown once JavaScript runs; without it every project is listed. -->
+    <div class="work-filter" role="group" aria-labelledby="work-filter-label" data-work-filter hidden>
+      <span id="work-filter-label" class="label muted">{filters.label}</span>
+      <div class="work-filter__buttons">
+        <button type="button" class="chip label" data-value="all" aria-pressed="true">{filters.all}</button>
+        {
+          categories.map((c) => (
+            <button type="button" class={`chip label scene scene--${c}`} data-value={c} aria-pressed="false">
+              {c}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </PageHeader>
+
+  <section class="section section--ruled work-list" aria-label="Projects">
+    <div class="container">
+      <p class="sr-only" aria-live="polite" data-work-status></p>
+      <ul class="card-grid" role="list" data-work-list>
+        {
+          work.map((item) => (
+            <li data-categories={item.data.categories.join(' ')}>
+              <WorkCard item={item} headingLevel="h2" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="work-list__empty" data-work-empty hidden>{filters.empty}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-work-filter]');
+  const list = document.querySelector<HTMLElement>('[data-work-list]');
+  const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const empty = document.querySelector<HTMLElement>('[data-work-empty]');
+
+  if (group && list && status && empty) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button[data-value]')];
+    const items = [...list.querySelectorAll<HTMLElement>('li[data-categories]')];
+    const valid = new Set(buttons.map((b) => b.dataset.value));
+
+    const apply = (value: string, announce: boolean) => {
+      let shown = 0;
+      for (const item of items) {
+        const match = value === 'all' || item.dataset.categories!.split(' ').includes(value);
+        item.hidden = !match;
+        if (match) shown++;
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+      empty.hidden = shown > 0;
+
+      const url = new URL(window.location.href);
+      if (value === 'all') url.searchParams.delete('filter');
+      else url.searchParams.set('filter', value);
+      history.replaceState(null, '', url);
+
+      if (announce) {
+        const noun = shown === 1 ? 'project' : 'projects';
+        status.textContent = value === 'all' ? `Showing all ${shown} ${noun}` : `Showing ${shown} ${value} ${noun}`;
+      }
+    };
+
+    group.hidden = false;
+    group.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
+      if (button) apply(button.dataset.value!, true);
+    });
+
+    const initial = new URLSearchParams(window.location.search).get('filter');
+    if (initial && valid.has(initial)) apply(initial, false);
+  }
+</script>
+
+<style>
+  .work-filter {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  .work-filter[hidden] {
+    display: none;
+  }
+
+  .work-filter__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .chip {
+    min-height: 48px;
+    padding: var(--space-1) var(--space-3);
+    border: 2px solid var(--cc-licorice);
+    border-radius: var(--radius-sm);
+    background: var(--cc-sugar);
+    color: var(--cc-licorice);
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease),
+      color 150ms var(--ease);
+  }
+
+  .chip:hover,
+  .chip[aria-pressed='true'] {
+    background: var(--cc-licorice);
+    color: var(--cc-sugar);
+  }
+
+  .work-list__empty {
+    font-size: var(--fs-body-lg);
+  }
+
+  .work-list li[hidden] {
+    display: none;
+  }
+</style>

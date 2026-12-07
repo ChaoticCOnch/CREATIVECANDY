@@ -1,0 +1,119 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { getPage } from '../lib/site';
+
+const page = await getPage('south-africa');
+const { Content } = await render(page);
+const d = page.data;
+---
+
+<BaseLayout title={d.title} description={d.description} ogImage={d.ogImage} ctaSecondary={false}>
+  <PageHero label={d.label} heading={d.heading} lead={d.lead} shape="ring" />
+
+  <section class="section" aria-label="Overview">
+    <div class="container sa">
+      <div class="prose body-lg sa__intro">
+        <Content />
+      </div>
+
+      {
+        d.packages && (
+          <div class="sa__packages">
+            <h2 class="sa__heading">{d.packages.heading}</h2>
+            <table class="packages">
+              <thead>
+                <tr>
+                  <th scope="col" class="label">Package</th>
+                  <th scope="col" class="label">From</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.packages.items.map((p) => (
+                  <tr>
+                    <th scope="row">{p.name}</th>
+                    <td>{p.price}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {d.packages.note && <p class="body-sm muted sa__note">{d.packages.note}</p>}
+            <p class="sa__cta">
+              <a class="button button--primary" href="/contact/?kit=South%20Africa">Start a project</a>
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sa {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .sa__heading {
+    margin-bottom: var(--space-3);
+  }
+
+  .packages {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--rule);
+  }
+
+  .packages th,
+  .packages td {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--cc-licorice);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .packages thead th {
+    color: var(--cc-ink-muted);
+  }
+
+  .packages tbody th {
+    font-size: var(--fs-body-lg);
+    font-weight: 600;
+    padding-right: var(--space-3);
+  }
+
+  .packages td,
+  .packages thead th:last-child {
+    text-align: right;
+  }
+
+  .packages td {
+    font-size: var(--fs-body-lg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .sa__note {
+    margin-top: var(--space-2);
+  }
+
+  .sa__cta {
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 1024px) {
+    .sa {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .sa__intro {
+      grid-column: 1 / span 5;
+    }
+
+    .sa__packages {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

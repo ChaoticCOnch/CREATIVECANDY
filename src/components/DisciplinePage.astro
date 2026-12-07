@@ -1,0 +1,302 @@
+---
+/**
+ * The three kit pages share one layout (content doc):
+ * hero → problem → the kit → add-ons → work → FAQ → call to action.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import WorkCard from './WorkCard.astro';
+import Shape from './Shape.astro';
+import { getPage, getWork } from '../lib/site';
+import { categoryShape } from '../lib/categories';
+
+interface Props {
+  pageId: 'coffee' | 'games' | 'music';
+}
+const { pageId } = Astro.props;
+const page = await getPage(pageId);
+const d = page.data;
+const scene = d.category ?? pageId;
+const shape = categoryShape[scene];
+const related = (await getWork()).filter((w) => w.data.categories.includes(scene));
+const kitParam = { coffee: 'Roaster', games: 'Steam Page', music: 'Band' }[scene];
+---
+
+<BaseLayout title={d.title} description={d.description} ogImage={d.ogImage}>
+  <PageHero label={d.label} heading={d.heading} lead={d.lead} shape={shape} />
+
+  {
+    d.problem && (
+      <section class="section" aria-labelledby="problem-heading">
+        <div class="container problem">
+          <h2 id="problem-heading" class="label">The problem</h2>
+          <p class="problem__text">{d.problem}</p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.kit && (
+      <section class="kit on-dark section" aria-labelledby="kit-heading">
+        <div class="container kit__grid">
+          <div class="kit__head">
+            <p class={`label scene scene--${scene}`}>{scene}</p>
+            <h2 id="kit-heading">{d.kit.name}</h2>
+            <p class="kit__price">{d.kit.price}</p>
+            <p>
+              <a class="button button--primary" href={`/contact/?kit=${encodeURIComponent(kitParam)}`}>
+                {d.kit.button?.label ?? 'Start a project'}
+              </a>
+            </p>
+          </div>
+          <div class="kit__body">
+            <h3 class="label kit__subhead">What you get</h3>
+            <ul class="kit__items" role="list">
+              {d.kit.items.map((item) => (
+                <li class={`scene scene--${scene}`}>{item}</li>
+              ))}
+            </ul>
+            {d.addOns && d.addOns.length > 0 && (
+              <>
+                <h3 class="label kit__subhead">Add-ons</h3>
+                <ul class="kit__addons" role="list">
+                  {d.addOns.map((a) => (
+                    <li>{a}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (d.note || d.rule) && (
+      <section class="section" aria-label={d.note ? d.note.title : 'How I work'}>
+        <div class="container callout">
+          <Shape shape="square" colour="licorice" class="callout__square" />
+          <div>
+            {d.note && (
+              <>
+                <h2 class="label">{d.note.title}</h2>
+                <p class="body-lg callout__text">{d.note.text}</p>
+              </>
+            )}
+            {d.rule && <p class="callout__rule">{d.rule}</p>}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.relatedWork && related.length > 0 && (
+      <section class="section section--ruled" aria-labelledby="related-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="related-heading">{d.relatedWork.heading}</h2>
+            <a class="button button--secondary" href={`/work/?filter=${scene}`}>
+              {d.relatedWork.linkLabel}
+            </a>
+          </div>
+          <ul class="card-grid" role="list">
+            {related.slice(0, 3).map((item) => (
+              <li>
+                <WorkCard item={item} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.faq && d.faq.length > 0 && (
+      <section class="section section--ruled" aria-labelledby="faq-heading">
+        <div class="container faq">
+          <h2 id="faq-heading">FAQ</h2>
+          <dl class="faq__list">
+            {d.faq.map((f) => (
+              <div class="faq__item">
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* ---------- Problem ---------- */
+  .problem {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .problem__text {
+    max-width: 30ch;
+    font-size: var(--fs-h2);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- Kit (licorice band) ---------- */
+  .kit__grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .kit__head {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    justify-items: start;
+  }
+
+  /* Candy apple on licorice is 6:1, fine at any size */
+  .kit__price {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    color: var(--cc-candy-apple);
+  }
+
+  .kit__body {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .kit__subhead {
+    color: var(--cc-ink-muted);
+  }
+
+  .kit__subhead + ul {
+    margin-top: calc(var(--space-1) * -1);
+  }
+
+  .kit__items {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+  }
+
+  .kit__items li {
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid rgb(255 255 255 / 0.3);
+    font-size: var(--fs-body-lg);
+    line-height: 1.5;
+  }
+
+  .kit__items li::before {
+    width: 14px;
+    height: 14px;
+    translate: 0 1px;
+  }
+
+  .kit__addons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+  }
+
+  .kit__addons li {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid rgb(255 255 255 / 0.5);
+  }
+
+  @media (min-width: 1024px) {
+    .kit__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .kit__head {
+      grid-column: 1 / span 5;
+    }
+
+    .kit__body {
+      grid-column: 7 / span 6;
+    }
+  }
+
+  /* ---------- Note / rule ---------- */
+  .callout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .callout :global(.callout__square) {
+    width: 32px;
+    margin-top: 4px;
+  }
+
+  .callout__text {
+    margin-top: var(--space-2);
+    max-width: 52ch;
+  }
+
+  .callout__rule {
+    max-width: 28ch;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .faq__list {
+    display: grid;
+    border-top: var(--rule);
+  }
+
+  .faq__item {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule);
+  }
+
+  .faq__item dt {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.21;
+  }
+
+  .faq__item dd {
+    max-width: 60ch;
+  }
+
+  @media (min-width: 1024px) {
+    .faq {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .faq > h2 {
+      grid-column: 1 / span 4;
+    }
+
+    .faq__list {
+      grid-column: 5 / span 8;
+    }
+  }
+</style>

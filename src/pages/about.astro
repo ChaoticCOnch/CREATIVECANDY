@@ -1,0 +1,118 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { getPage } from '../lib/site';
+
+const page = await getPage('about');
+const { Content } = await render(page);
+const d = page.data;
+---
+
+<BaseLayout title={d.title} description={d.description} ogImage={d.ogImage}>
+  <PageHero label={d.label} heading={d.heading} lead={d.lead} shape="ring" />
+
+  <section class="section" aria-label="About Jacques">
+    <div class="container about">
+      <div class="about__text">
+        <div class="prose body-lg">
+          <Content />
+        </div>
+        {
+          d.facts && (
+            <dl class="facts">
+              {d.facts.map((f) => (
+                <div class="facts__item">
+                  <dt class="label muted">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+      <div class="about__photo">
+        {
+          d.photo ? (
+            <img src={d.photo.src} alt={d.photo.alt} width="800" height="1000" loading="lazy" decoding="async" />
+          ) : (
+            <img
+              class="about__logo"
+              src="/logo/creative-candy_logo_stacked_color.svg"
+              alt="Creative Candy"
+              width="320"
+              height="163"
+              loading="lazy"
+            />
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
+  }
+
+  .facts {
+    display: grid;
+    border-top: var(--rule);
+  }
+
+  @media (min-width: 640px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+  }
+
+  .facts__item {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--cc-licorice);
+  }
+
+  .about__photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border: var(--rule);
+    overflow: hidden;
+    background: var(--cc-sugar);
+  }
+
+  .about__photo img:not(.about__logo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about__logo {
+    width: min(72%, 320px);
+  }
+
+  @media (min-width: 1024px) {
+    .about {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .about__text {
+      grid-column: 1 / span 7;
+    }
+
+    .about__photo {
+      grid-column: 9 / span 4;
+    }
+  }
+</style>

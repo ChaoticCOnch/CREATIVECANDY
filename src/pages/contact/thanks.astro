@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { getPage } from '../../lib/site';
+
+const d = (await getPage('contact')).data;
+const success = d.success ?? { heading: 'Thanks.', text: 'Message received.', link: { label: 'Home', href: '/' } };
+---
+
+<BaseLayout title={success.heading} description={success.text} noindex cta={false}>
+  <PageHeader label={d.label} heading={success.heading} lead={success.text}>
+    <p class="thanks__link"><a class="button button--primary" href={success.link.href}>{success.link.label}</a></p>
+  </PageHeader>
+</BaseLayout>
+
+<style>
+  .thanks__link {
+    margin-top: var(--space-4);
+    padding-bottom: var(--space-8);
+  }
+</style>

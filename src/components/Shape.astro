@@ -1,0 +1,47 @@
+---
+/**
+ * Decorative Bauhaus shape, always hidden from assistive technology.
+ * Rings follow the design system: an 8–14px stroke (constant on screen) at low opacity.
+ */
+type ShapeName = 'circle' | 'square' | 'triangle' | 'ring' | 'semicircle' | 'quarter';
+type Colour = 'candy-apple' | 'apricot' | 'licorice' | 'sugar';
+
+interface Props {
+  shape: ShapeName;
+  colour?: Colour;
+  /** Ring stroke width in screen pixels (8–14) */
+  stroke?: number;
+  opacity?: number;
+  class?: string;
+  style?: string;
+}
+
+const { shape, colour = 'candy-apple', stroke = 12, opacity, class: className, style } = Astro.props;
+const hex: Record<Colour, string> = {
+  'candy-apple': '#f0514c',
+  apricot: '#ec7454',
+  licorice: '#000000',
+  sugar: '#ffffff',
+};
+const fill = hex[colour];
+---
+
+<svg
+  class:list={['shape', `shape--${shape}`, className]}
+  style={[style, opacity !== undefined ? `opacity:${opacity}` : ''].filter(Boolean).join(';')}
+  viewBox="0 0 100 100"
+  aria-hidden="true"
+  focusable="false"
+  overflow="visible"
+>
+  {shape === 'circle' && <circle cx="50" cy="50" r="50" fill={fill} />}
+  {shape === 'square' && <rect width="100" height="100" fill={fill} />}
+  {shape === 'triangle' && <polygon points="50,0 100,100 0,100" fill={fill} />}
+  {
+    shape === 'ring' && (
+      <circle cx="50" cy="50" r="50" fill="none" stroke={fill} stroke-width={stroke} vector-effect="non-scaling-stroke" />
+    )
+  }
+  {shape === 'semicircle' && <path d="M0,75 A50,50 0 0 1 100,75 Z" fill={fill} />}
+  {shape === 'quarter' && <path d="M0,0 A100,100 0 0 1 100,100 L0,100 Z" fill={fill} />}
+</svg>

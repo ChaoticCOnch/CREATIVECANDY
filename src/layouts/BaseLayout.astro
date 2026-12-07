@@ -1,0 +1,80 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getSite } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  bareTitle?: boolean;
+  /** Show the closing gradient call-to-action band above the footer */
+  cta?: boolean;
+  /** Show the "Based in South Africa?" link in the call-to-action band */
+  ctaSecondary?: boolean;
+}
+
+const { title, description, ogImage, ogType, noindex, bareTitle, cta = true, ctaSecondary = true } = Astro.props;
+const site = await getSite();
+const origin = Astro.site!;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: new URL('/', origin).href,
+  logo: new URL('/social-avatar.png', origin).href,
+  image: new URL('/og-default.jpg', origin).href,
+  description: site.description,
+  slogan: site.tagline,
+  ...(site.email ? { email: site.email } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.locality ? { addressLocality: site.locality } : {}),
+    addressCountry: site.country ?? 'ZA',
+  },
+  areaServed: ['South Africa', 'United Kingdom', 'Europe', 'North America'],
+  ...(site.social.some((s) => s.href) ? { sameAs: site.social.filter((s) => s.href).map((s) => s.href) } : {}),
+};
+---
+
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-titillium" preload={[{ weight: 400 }, { weight: 700 }]} />
+    <Seo
+      title={title}
+      description={description}
+      siteName={site.name}
+      ogImage={ogImage}
+      ogType={ogType}
+      noindex={noindex}
+      bareTitle={bareTitle}
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#f0514c" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">skip to content</a>
+    <div class="grid-overlay" aria-hidden="true"><div class="container"></div></div>
+    <Header nav={site.nav} siteName={site.name} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {cta && <CtaBand {...site.cta} secondary={ctaSecondary ? site.cta.secondary : undefined} />}
+    <Footer site={site} />
+  </body>
+</html>

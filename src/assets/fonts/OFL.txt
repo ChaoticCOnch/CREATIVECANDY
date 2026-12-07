@@ -1,0 +1,8 @@
+Titillium Web
+Copyright (c) 2009-2011 by Accademia di Belle Arti di Urbino and students of MA course of Visual design.
+Some rights reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at https://openfontlicense.org/open-font-license-official-text/
+
+Downloaded from Google Fonts (latin subset, weights 400, 600 and 700) and self-hosted.

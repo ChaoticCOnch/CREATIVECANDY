@@ -1,0 +1,147 @@
+---
+import Shape from './Shape.astro';
+
+/**
+ * Gradient hero for the scene pages, About and South Africa.
+ * Text sits on the candy-apple (left) half: the label and lead in licorice (any size),
+ * the headline in large bold sugar. Shapes stay on the apricot (right) half.
+ */
+interface Props {
+  label?: string;
+  heading: string;
+  lead?: string;
+  shape?: 'circle' | 'square' | 'triangle' | 'ring';
+}
+const { label, heading, lead, shape = 'circle' } = Astro.props;
+---
+
+<section class="page-hero on-gradient has-grid" aria-labelledby="page-title">
+  <div class="container page-hero__inner">
+    <div class="page-hero__text">
+      {label && <p class="label page-hero__label">{label}</p>}
+      <h1 id="page-title" class="page-hero__title">{heading}</h1>
+      {lead && <p class="body-lg page-hero__lead">{lead}</p>}
+      <slot />
+    </div>
+    <div class="page-hero__art" aria-hidden="true">
+      <Shape shape="ring" colour="sugar" opacity={0.2} stroke={12} class="ph-ring ph-ring--a ring-in" />
+      <Shape shape="ring" colour="sugar" opacity={0.16} stroke={10} class="ph-ring ph-ring--b ring-in" />
+      {
+        shape === 'ring' ? (
+          <Shape shape="ring" colour="sugar" stroke={14} class="ph-shape slide-in-right" />
+        ) : (
+          <Shape shape={shape} colour="sugar" class="ph-shape slide-in-right" />
+        )
+      }
+      <Shape shape="square" colour="licorice" class="ph-square slide-in-up" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    border-bottom: var(--rule);
+  }
+
+  .page-hero__inner {
+    display: grid;
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .page-hero__text {
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+    max-width: 34rem;
+  }
+
+  .page-hero__title {
+    color: var(--cc-sugar);
+  }
+
+  .page-hero__art {
+    position: relative;
+    order: -1;
+    height: 160px;
+    margin-bottom: var(--space-3);
+  }
+
+  .page-hero__art :global(.shape) {
+    position: absolute;
+  }
+
+  .page-hero__art :global(.ph-shape) {
+    width: 120px;
+    right: 24px;
+    top: 16px;
+  }
+
+  .page-hero__art :global(.ph-square) {
+    width: 40px;
+    right: 168px;
+    top: 96px;
+  }
+
+  .page-hero__art :global(.ph-ring--a) {
+    width: 260px;
+    right: -150px;
+    top: -140px;
+    transform-origin: top right;
+  }
+
+  .page-hero__art :global(.ph-ring--b) {
+    width: 180px;
+    right: 90px;
+    top: -150px;
+    transform-origin: top right;
+  }
+
+  @media (min-width: 1024px) {
+    .page-hero__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      min-height: 440px;
+      padding-block: var(--space-12);
+    }
+
+    .page-hero__text {
+      grid-column: 1 / span 7;
+      max-width: none;
+    }
+
+    .page-hero__art {
+      order: 0;
+      grid-column: 8 / span 5;
+      height: auto;
+      margin: 0;
+    }
+
+    .page-hero__art :global(.ph-shape) {
+      width: 280px;
+      right: 0;
+      top: 50%;
+      margin-top: -140px;
+    }
+
+    .page-hero__art :global(.ph-square) {
+      width: 64px;
+      right: 312px;
+      top: auto;
+      bottom: 0;
+    }
+
+    .page-hero__art :global(.ph-ring--a) {
+      width: 520px;
+      right: -340px;
+      top: -300px;
+    }
+
+    .page-hero__art :global(.ph-ring--b) {
+      width: 360px;
+      right: -260px;
+      top: auto;
+      bottom: -320px;
+      transform-origin: bottom right;
+    }
+  }
+</style>

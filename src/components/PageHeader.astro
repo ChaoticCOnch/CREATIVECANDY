@@ -1,0 +1,41 @@
+---
+/** Plain page header on sugar, for Work, Contact and utility pages. */
+interface Props {
+  label?: string;
+  heading: string;
+  lead?: string;
+}
+const { label, heading, lead } = Astro.props;
+---
+
+<header class="page-header container">
+  {label && <p class="label page-header__label">{label}</p>}
+  <h1>{heading}</h1>
+  {lead && <p class="body-lg page-header__lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-block: var(--space-6) var(--space-4);
+  }
+
+  .page-header__label {
+    margin-bottom: var(--space-3);
+  }
+
+  .page-header h1 {
+    max-width: 18ch;
+  }
+
+  .page-header__lead {
+    margin-top: var(--space-3);
+    max-width: 40ch;
+  }
+
+  @media (min-width: 768px) {
+    .page-header {
+      padding-block: var(--space-8) var(--space-6);
+    }
+  }
+</style>

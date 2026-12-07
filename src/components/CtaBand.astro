@@ -1,0 +1,127 @@
+---
+import Shape from './Shape.astro';
+
+/**
+ * Closing call-to-action band on the brand gradient.
+ * Sugar headline and line, large and bold, kept on the candy-apple (left) half;
+ * the small link is licorice, which passes at any size.
+ */
+interface Props {
+  heading: string;
+  text?: string;
+  button: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+const { heading, text, button, secondary } = Astro.props;
+---
+
+<section class="cta-band on-gradient has-grid" aria-labelledby="cta-band-heading">
+  <div class="cta-band__shapes" aria-hidden="true">
+    <Shape shape="ring" colour="sugar" opacity={0.2} stroke={12} class="cta-ring cta-ring--a ring-in" />
+    <Shape shape="ring" colour="sugar" opacity={0.16} stroke={10} class="cta-ring cta-ring--b ring-in" />
+    <Shape shape="square" colour="licorice" class="cta-square slide-in-up" />
+  </div>
+  <div class="container cta-band__inner">
+    <img
+      class="cta-band__mark"
+      src="/logo/creative-candy_logo_submark_white.svg"
+      alt=""
+      width="160"
+      height="85"
+      loading="lazy"
+    />
+    <h2 id="cta-band-heading" class="cta-band__heading">{heading}</h2>
+    {text && <p class="cta-band__text">{text}</p>}
+    <p class="cta-band__actions">
+      <a class="button button--ink" href={button.href}>{button.label}</a>
+    </p>
+    {secondary && (
+      <p class="cta-band__secondary">
+        <a class="arrow-link" href={secondary.href}>{secondary.label}</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    padding-block: var(--section-pad);
+  }
+
+  .cta-band__inner {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+
+  .cta-band__mark {
+    width: 112px;
+    height: auto;
+  }
+
+  .cta-band__heading {
+    color: var(--cc-sugar);
+    font-size: var(--fs-h1);
+    line-height: 1.0625;
+    max-width: 13ch;
+  }
+
+  /* 24px bold sugar: large text (3:1 needed), kept on the candy-apple side */
+  .cta-band__text {
+    color: var(--cc-sugar);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+    max-width: 24ch;
+  }
+
+  .cta-band__actions {
+    margin-top: var(--space-1);
+  }
+
+  .cta-band__secondary .arrow-link {
+    font-size: var(--fs-body);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .cta-band__shapes :global(.shape) {
+    position: absolute;
+  }
+
+  .cta-band__shapes :global(.cta-ring--a) {
+    width: 420px;
+    right: -180px;
+    top: -200px;
+    transform-origin: top right;
+  }
+
+  .cta-band__shapes :global(.cta-ring--b) {
+    width: 300px;
+    right: -120px;
+    bottom: -180px;
+    transform-origin: bottom right;
+  }
+
+  .cta-band__shapes :global(.cta-square) {
+    width: 56px;
+    right: 22%;
+    bottom: 22%;
+  }
+
+  /* On narrow screens shapes would sit behind the text: keep only small corner pieces. */
+  @media (max-width: 767.98px) {
+    .cta-band__shapes :global(.cta-ring--b),
+    .cta-band__shapes :global(.cta-square) {
+      display: none;
+    }
+
+    .cta-band__shapes :global(.cta-ring--a) {
+      width: 200px;
+      right: -110px;
+      top: -110px;
+    }
+  }
+</style>

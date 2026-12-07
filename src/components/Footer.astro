@@ -1,0 +1,119 @@
+---
+interface Props {
+  site: {
+    name: string;
+    tagline: string;
+    descriptor: string;
+    locality?: string;
+    social: Array<{ label: string; href: string }>;
+    footerNav: Array<{ label: string; href: string }>;
+  };
+}
+const { site } = Astro.props;
+const social = site.social.filter((s) => s.href);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href="/" class="site-footer__logo">
+          <img
+            src="/logo/creative-candy_logo_stacked_white.svg"
+            alt={`${site.name} home`}
+            width="200"
+            height="102"
+            loading="lazy"
+          />
+        </a>
+        <p class="site-footer__tagline">{site.tagline}</p>
+        <p class="label muted">{site.descriptor}</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <h2 class="label site-footer__heading">Explore</h2>
+        <ul>
+          {site.footerNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      {
+        social.length > 0 && (
+          <div>
+            <h2 class="label site-footer__heading">Follow</h2>
+            <ul>
+              {social.map((s) => (
+                <li>
+                  <a href={s.href} rel="me noopener">{s.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="site-footer__bottom body-sm">
+      <p>© {year} {site.name}{site.locality ? `, ${site.locality}, South Africa` : ''}.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-4);
+  }
+
+  .site-footer a {
+    color: var(--cc-sugar);
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__top {
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--gutter);
+    }
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .site-footer__logo img {
+    width: 200px;
+    height: auto;
+  }
+
+  .site-footer__tagline {
+    margin-top: var(--space-1);
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-2);
+    color: var(--cc-candy-apple);
+  }
+
+  .site-footer ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .site-footer__bottom {
+    margin-top: var(--space-8);
+    padding-top: var(--space-3);
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+  }
+</style>

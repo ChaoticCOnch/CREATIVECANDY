@@ -1,0 +1,67 @@
+---
+/** Numbered Bauhaus steps (home "how it works"). */
+interface Props {
+  heading: string;
+  items: Array<{ title: string; text: string }>;
+  note?: string;
+}
+const { heading, items, note } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="section section--ruled" aria-labelledby="steps-heading">
+  <div class="container">
+    <h2 id="steps-heading" class="steps__heading">{heading}</h2>
+    <ol class="steps" role="list">
+      {
+        items.map((item, i) => (
+          <li class="steps__item">
+            <span class="steps__num" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="steps__title">{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    {note && <p class="body-sm muted steps__note">{note}</p>}
+  </div>
+</section>
+
+<style>
+  .steps__heading {
+    margin-bottom: var(--space-6);
+  }
+
+  .steps {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    border-top: var(--rule);
+  }
+
+  @media (min-width: 768px) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+  }
+
+  .steps__item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding-block: var(--space-3) var(--space-4);
+    border-bottom: var(--rule);
+  }
+
+  .steps__num {
+    font-size: var(--fs-h1);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cc-candy-apple);
+  }
+
+  .steps__note {
+    margin-top: var(--space-3);
+  }
+</style>

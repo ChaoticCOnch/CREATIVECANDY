@@ -1,0 +1,318 @@
+---
+/**
+ * Netlify Forms contact form. Fields come from src/content/pages/contact.md.
+ * Netlify detects the form in the built HTML (data-netlify) and stores submissions;
+ * email notifications are set in the Netlify UI (see README).
+ */
+interface Field {
+  name: string;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'url' | 'date' | 'textarea' | 'select' | 'radio' | 'budget';
+  required: boolean;
+  hint?: string;
+  autocomplete?: string;
+  options?: string[];
+}
+interface Props {
+  form: {
+    name: string;
+    submit: string;
+    requiredNote?: string;
+    fields: Field[];
+  };
+  action: string;
+}
+const { form, action } = Astro.props;
+const id = (f: Field) => `${form.name}-${f.name}`;
+const describedBy = (f: Field) =>
+  [f.hint ? `${id(f)}-hint` : null, `${id(f)}-error`].filter(Boolean).join(' ');
+---
+
+<form
+  class="contact-form"
+  name={form.name}
+  method="POST"
+  action={action}
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  aria-label="Project enquiry"
+  data-contact-form
+>
+  {form.requiredNote && <p class="body-sm muted">{form.requiredNote}</p>}
+
+  <input type="hidden" name="form-name" value={form.name} />
+  <p hidden>
+    <label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  {
+    form.fields.map((f) =>
+      f.type === 'budget' ? (
+        <fieldset class="field" aria-describedby={describedBy(f)}>
+          <legend class="field__label">
+            {f.label}
+            {f.required && <span class="field__req">required</span>}
+          </legend>
+          {f.hint && <p class="field__hint" id={`${id(f)}-hint`}>{f.hint}</p>}
+          <div class="field__budget">
+            <label class="sr-only" for={`${id(f)}-currency`}>Currency</label>
+            <select id={`${id(f)}-currency`} name={`${f.name}-currency`}>
+              {(f.options ?? []).map((opt) => (
+                <option value={opt}>{opt}</option>
+              ))}
+            </select>
+            <label class="sr-only" for={`${id(f)}-amount`}>Amount</label>
+            <input
+              id={`${id(f)}-amount`}
+              name={`${f.name}-amount`}
+              type="text"
+              inputmode="numeric"
+              required={f.required}
+              placeholder="Amount"
+            />
+          </div>
+          <p class="field__error" id={`${id(f)}-error`} hidden />
+        </fieldset>
+      ) : f.type === 'radio' ? (
+        <fieldset class="field" aria-describedby={describedBy(f)}>
+          <legend class="field__label">
+            {f.label}
+            {f.required && <span class="field__req">required</span>}
+          </legend>
+          {f.hint && <p class="field__hint" id={`${id(f)}-hint`}>{f.hint}</p>}
+          <div class="field__options">
+            {(f.options ?? []).map((opt, i) => (
+              <label class="field__option">
+                <input type="radio" name={f.name} value={opt} required={f.required && i === 0} />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
+          <p class="field__error" id={`${id(f)}-error`} hidden />
+        </fieldset>
+      ) : (
+        <div class="field">
+          <label class="field__label" for={id(f)}>
+            {f.label}
+            {f.required && <span class="field__req">required</span>}
+          </label>
+          {f.hint && <p class="field__hint" id={`${id(f)}-hint`}>{f.hint}</p>}
+          {f.type === 'textarea' ? (
+            <textarea
+              id={id(f)}
+              name={f.name}
+              rows="6"
+              required={f.required}
+              autocomplete={f.autocomplete}
+              aria-describedby={describedBy(f)}
+            />
+          ) : f.type === 'select' ? (
+            <select id={id(f)} name={f.name} required={f.required} aria-describedby={describedBy(f)}>
+              <option value="">choose one</option>
+              {(f.options ?? []).map((opt) => (
+                <option value={opt}>{opt}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id={id(f)}
+              name={f.name}
+              type={f.type}
+              required={f.required}
+              autocomplete={f.autocomplete}
+              aria-describedby={describedBy(f)}
+            />
+          )}
+          <p class="field__error" id={`${id(f)}-error`} hidden />
+        </div>
+      ),
+    )
+  }
+
+  <button class="button button--primary contact-form__submit" type="submit">{form.submit}</button>
+</form>
+
+<script>
+  // Inline, accessible error messages instead of browser bubbles.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    form.noValidate = true;
+    const controls = () =>
+      [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')].filter(
+        (el) => el.type !== 'hidden' && el.name !== 'bot-field',
+      );
+
+    const errorFor = (el: Element) => {
+      const wrap = el.closest('.field');
+      return wrap?.querySelector<HTMLElement>('.field__error') ?? null;
+    };
+
+    const check = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const error = errorFor(el);
+      const valid = el.checkValidity();
+      const group = el.type === 'radio' ? form.querySelectorAll<HTMLInputElement>(`input[name="${el.name}"]`) : [el];
+      group.forEach((g) => g.toggleAttribute('aria-invalid', !valid));
+      if (error) {
+        error.hidden = valid;
+        error.textContent = valid ? '' : el.validationMessage;
+      }
+      return valid;
+    };
+
+    form.addEventListener('submit', (e) => {
+      const invalid = controls().filter((el) => !check(el));
+      if (invalid.length) {
+        e.preventDefault();
+        invalid[0].focus();
+      }
+    });
+
+    // Pre-select an option when arriving from a kit page, e.g. /contact/?kit=Roaster
+    const wanted = new URLSearchParams(window.location.search).get('kit');
+    if (wanted) {
+      form.querySelectorAll('select').forEach((select) => {
+        const match = [...select.options].find((o) => o.value.toLowerCase() === wanted.toLowerCase());
+        if (match) select.value = match.value;
+      });
+    }
+
+    form.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.hasAttribute('aria-invalid')) check(el);
+    });
+  }
+</script>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .field__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .field__req {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cc-ink-muted);
+  }
+
+  .field__req::before {
+    content: '·';
+    margin-right: var(--space-1);
+  }
+
+  .field__hint {
+    font-size: var(--fs-body-sm);
+    color: var(--cc-ink-muted);
+  }
+
+  .field__budget {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--space-1);
+  }
+
+  .field input:not([type='radio']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 56px;
+    padding: var(--space-2);
+    border: 2px solid var(--cc-licorice);
+    border-radius: var(--radius-sm);
+    background: var(--cc-sugar);
+    color: var(--cc-licorice);
+    font: 400 var(--fs-body) / 1.5 var(--font-body);
+  }
+
+  .field select {
+    appearance: none;
+    padding-right: var(--space-6);
+    background-image: linear-gradient(45deg, transparent 50%, var(--cc-licorice) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--cc-licorice) 50%);
+    background-position:
+      calc(100% - 26px) 50%,
+      calc(100% - 18px) 50%;
+    background-size: 8px 8px;
+    background-repeat: no-repeat;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 3px solid var(--cc-licorice);
+    outline-offset: 2px;
+  }
+
+  .field [aria-invalid] {
+    border-color: var(--cc-candy-apple) !important;
+    border-width: 3px !important;
+  }
+
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--fs-body-sm);
+    font-weight: 700;
+  }
+
+  .field__error::before {
+    content: '';
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--cc-candy-apple);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .field__error[hidden] {
+    display: none;
+  }
+
+  .field__options {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .field__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+  }
+
+  .field__option input {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--cc-licorice);
+  }
+
+  .contact-form__submit {
+    justify-self: start;
+  }
+</style>
